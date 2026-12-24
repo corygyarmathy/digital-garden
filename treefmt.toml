@@ -36,6 +36,8 @@ excludes = [
   # Exported design references and the stylesheet frozen beside them, kept as
   # they were received (docs/plans/garden-redesign-handoff.md).
   "docs/plans/garden-redesign/**",
+  # The page checks' vault: the assertions depend on how it is written.
+  "checks/pages/vault/**",
 ]
 priority = 1
 
@@ -48,6 +50,7 @@ excludes = [
   # single-paragraph callouts must stay separate blockquotes for the hue
   # family to be judgeable (MD028). It is judged by looking at the preview.
   "lib/hugo/fixture/**",
+  "checks/pages/vault/**",
 ]
 priority = 2
 
