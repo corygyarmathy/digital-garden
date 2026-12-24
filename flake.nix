@@ -79,6 +79,10 @@
             inherit pkgs;
             garden = gardenFor pkgs;
           };
+          pages = import ./checks/pages.nix {
+            inherit pkgs site;
+            inherit (self.lib) mkGarden;
+          };
           fmt-gate = import ./checks/fmt-gate.nix {
             inherit pkgs;
             formatter = self.formatter.${system};
