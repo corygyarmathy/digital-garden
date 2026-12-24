@@ -11,9 +11,8 @@
 # This is the garden's own gate on the layouts, which prettier deliberately
 # does not format (see treefmt.toml): a change that breaks the build fails
 # here, before dotfiles' nightly lock bump ever sees it. It asserts that the
-# site is whole, not what it looks like - the rendered HTML itself is for the
-# golden test (corygyarmathy/dotfiles#302) to pin, and the stylesheet is judged
-# by rendering it with `garden-preview --fixture`.
+# site is whole, not what it looks like: that is judged by rendering it with
+# `garden-preview --fixture`.
 #
 # Not a VM: nothing here is served. The fixture is a directory, not a git
 # vault, so the filter's revision counter needs no git.
