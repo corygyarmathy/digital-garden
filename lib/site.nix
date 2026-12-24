@@ -16,14 +16,10 @@
   baseUrl = "garden.${domain}";
   siteTitle = "Cory Gyarmathy";
   siteDescription = "Notes and essays, published from a private vault.";
-  # An empty URL renders as muted text rather than as a link, so these two
-  # hold their place in the header's link list until they have somewhere to
-  # point - rather than shipping two 404s or two stub pages to stand in for
-  # them. Fill in a URL and it becomes an ordinary link.
+  # Only destinations that exist. An entry with an empty URL still renders, as
+  # muted text, and takes room in the masthead from one that goes somewhere.
   footerLinks = {
     GitHub = "https://github.com/corygyarmathy";
-    Projects = "";
-    Resume = "";
   };
   styleSheet = ./hugo/assets/main.css;
 }
