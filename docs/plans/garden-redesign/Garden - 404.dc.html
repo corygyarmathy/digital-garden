@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="modules/services/digital-garden/lib/hugo/assets/main.css" />
+<script>document.documentElement.dataset.theme = "light"; document.documentElement.dataset.themeSource = "system";</script>
+</helmet>
+<div class="page">
+  <header class="masthead">
+    <a class="masthead-title" href="/">Cory Gyarmathy</a>
+    <ul class="masthead-links">
+      <li><a href="https://github.com/corygyarmathy">GitHub</a></li>
+      <li><span class="link-placeholder">Projects</span></li>
+      <li><span class="link-placeholder">Resume</span></li>
+    </ul>
+    <div class="masthead-tools">
+      <button class="icon-button" id="search-open" aria-label="Search" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path>
+        </svg>
+      </button>
+      <button class="icon-button" id="theme-toggle" aria-label="Change theme" onClick="{{ toggleTheme }}">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5"></circle>
+          <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="layout">
+      <article>
+        <h1>Not found<a class="heading-anchor" href="#" aria-label="Link to this section">#</a></h1>
+        <p>There is no page at this address. Try the <a href="/">index</a>.</p>
+        <aside class="life" aria-hidden="true">
+          <canvas id="garden-life" width="480" height="312"></canvas>
+        </aside>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <hr />
+    <p>&copy; 2026 Cory Gyarmathy</p>
+    <ul>
+      <li><a href="https://github.com/corygyarmathy">GitHub</a></li>
+      <li><span class="link-placeholder">Projects</span></li>
+      <li><span class="link-placeholder">Resume</span></li>
+      <li><a href="/notes/">All notes</a></li>
+      <li><a href="/index.xml">RSS</a></li>
+    </ul>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;\&quot;light\&quot; | \&quot;dark\&quot;&quot;,&quot;section&quot;:&quot;Theme&quot;}}">
+class Component extends DCLogic {
+  componentDidMount() {
+    const root = document.documentElement;
+    root.dataset.theme = this.props.theme ?? "light";
+    root.dataset.themeSource = "user";
+    this.life();
+  }
+  componentDidUpdate() {
+    document.documentElement.dataset.theme = this.props.theme ?? "light";
+  }
+  componentWillUnmount() {
+    if (this.timer) clearInterval(this.timer);
+  }
+
+  // Conway's Game of Life, seeded from an R-pentomino, exactly as 404.html
+  // ships it: reseeded when the population stops changing, paused for
+  // reduced motion, painted in the live --accent.
+  life() {
+    const cv = document.getElementById("garden-life");
+    if (!cv || !cv.getContext || cv.dataset.wired) return;
+    cv.dataset.wired = "1";
+    const ctx = cv.getContext("2d");
+    const cell = 6, cols = cv.width / cell, rows = cv.height / cell;
+    const seed = [[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]];
+    const nb = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+    let g, pop, gens = 0;
+
+    const fresh = () => {
+      const a = [];
+      for (let r = 0; r < rows; r++) a.push(new Array(cols).fill(0));
+      return a;
+    };
+    const reseed = () => {
+      g = fresh();
+      pop = seed.length;
+      gens = 0;
+      const x = (cols >> 1) - 2, y = (rows >> 1) - 1;
+      seed.forEach((s) => { g[y + s[1]][x + s[0]] = 1; });
+    };
+    const paint = () => {
+      ctx.fillStyle =
+        getComputedStyle(document.documentElement).getPropertyValue("--accent") || "#4d699b";
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++)
+          if (g[r][c]) ctx.fillRect(c * cell, r * cell, cell, cell);
+    };
+    const step = () => {
+      const next = fresh();
+      let alive = 0;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          let n = 0;
+          for (let i = 0; i < 8; i++) {
+            const rr = r + nb[i][0], cc = c + nb[i][1];
+            if (rr >= 0 && rr < rows && cc >= 0 && cc < cols && g[rr][cc]) n++;
+          }
+          if (g[r][c] ? n === 2 || n === 3 : n === 3) { next[r][c] = 1; alive++; }
+        }
+      }
+      g = next;
+      gens = alive === pop ? gens + 1 : 0;
+      pop = alive;
+      if (gens > 40) reseed();
+      cv.dataset.population = pop;
+      paint();
+    };
+
+    reseed();
+    paint();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    cv.dataset.running = "true";
+    this.timer = setInterval(step, 60);
+  }
+
+  renderVals() {
+    return {
+      toggleTheme: () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="modules/services/digital-garden/lib/hugo/assets/main.css" />
+<style>
+  h1 { font-size: 1.75rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; line-height: 1.3; color: var(--strong); margin-top: 2rem; }
+  h3 { font-size: 1.05rem; }
+  .masthead-links { font-size: 0.9rem; }
+  .fact { font-family: var(--mono-font); font-variant-numeric: tabular-nums; }
+  .label {
+    margin: 0 0 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.55rem 0.2rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-family: var(--mono-font);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .chip[class*="hue-"] {
+    border-color: color-mix(in srgb, var(--topic) 35%, transparent);
+    background: color-mix(in srgb, var(--topic) 10%, transparent);
+    color: var(--topic);
+  }
+  /* The callout title becomes a label on the box rather than a small heading
+     competing with the prose. */
+  .callout-title {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  /* Shared armature: prose on the page's centre line, margin in the left
+     track only when there is room. */
+  .note-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 1fr);
+    column-gap: var(--gutter);
+    align-items: start;
+    max-width: calc(var(--measure) + 2 * (15rem + var(--gutter)));
+    margin-inline: auto;
+  }
+  .note-main { grid-column: 2; grid-row: 1; }
+  .note-margin { grid-column: 1; grid-row: 1; justify-self: end; width: 15rem; position: sticky; top: 1.5rem; }
+  .note-side { grid-column: 3; grid-row: 1; width: 15rem; }
+  .fact-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.3rem 0;
+    font-size: 0.85rem;
+  }
+  .fact-row dt { font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .fact-row dd { margin: 0; }
+  .map { list-style: none; margin: 0 0 1.5rem; padding: 0; }
+  .map a { display: block; padding: 0 0 0.55rem; text-decoration: none; color: var(--muted); }
+  .map a.current { color: var(--reading); font-weight: 600; }
+  .map-name { display: block; font-size: 0.8rem; line-height: 1.35; }
+  .map-bar {
+    display: block;
+    width: calc(var(--w) / var(--widest) * 100%);
+    min-width: 20px;
+    height: 3px;
+    margin-top: 0.3rem;
+    background: var(--border);
+  }
+  .map-fill { display: block; width: calc(var(--fill, 0) * 100%); height: 100%; background: currentColor; }
+  /* The section map reduced to one bar, so the narrow layout keeps the one
+     thing it loses today: how far through you are. */
+  .progress { max-width: var(--measure); margin: 0 auto 2rem; height: 2px; background: var(--border); }
+  .progress span { display: block; height: 100%; background: var(--topic, var(--accent)); }
+  @media (max-width: 80rem) {
+    .note-layout { display: block; }
+    .note-margin { width: auto; position: static; margin-top: 2rem; }
+    .note-side { width: auto; margin: 1.5rem 0 0; }
+    .map-nav, .note-margin .fact-block { display: none; }
+  }
+  @media (min-width: 80rem) {
+    .narrow-only { display: none; }
+  }
+</style>
+</helmet>
+<div class="page">
+  <header class="masthead" style="margin-bottom:0; padding-bottom:0.75rem">
+    <a class="masthead-title" href="/">Cory Gyarmathy</a>
+    <ul class="masthead-links">
+      <li><a href="https://github.com/corygyarmathy">GitHub</a></li>
+      <li><span class="link-placeholder">Projects</span></li>
+      <li><span class="link-placeholder">Resume</span></li>
+    </ul>
+    <div class="masthead-tools">
+      <button class="icon-button" id="search-open" aria-label="Search" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path>
+        </svg>
+      </button>
+      <button class="icon-button" id="theme-toggle" aria-label="Change theme" onClick="{{ toggleTheme }}">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5"></circle>
+          <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+  <div class="progress hue-2"><span id="read-progress" style="width:0%"></span></div>
+
+  <main>
+    <div class="note-layout">
+      <article class="note-main" data-pagefind-body="data-pagefind-body">
+        <h1 style="margin:0 0 0.5rem">A Long Note</h1>
+        <p class="dateline narrow-only" style="font-size:0.9rem">
+          <span class="fact">updated <time datetime="2026-09-02">2 Sep 2026</time></span>
+          <span class="fact">3 min read</span>
+          <span class="topic-lighting hue-2"><svg class="mark" aria-hidden="true"><use href="#mark-sapling" /></svg>sapling</span>
+        </p>
+        <p>Most notes in the real vault are short and have no headings at all. This one is the outlier, and the outlier is the case the navigation chrome has to be designed against: a page long enough that a reader loses their place, and sectioned enough that a list of its sections is worth the margin it takes.<a class="footnote-ref" href="#fn:1"><sup>1</sup></a></p>
+
+        <h2 id="the-first-section">The first section<a class="heading-anchor" href="#the-first-section" aria-label="Link to this section">#</a></h2>
+        <p>Every heading below is a <code>##</code>, because that is the level a table of contents lists. The rail shows nothing when a page has fewer than three of them, so this page has nine and the other fixture notes have one or none — which is the ratio the real vault has, and the reason the rule exists.</p>
+
+        <div class="callout callout-note">
+          <p class="callout-title">
+            <svg class="callout-icon" aria-hidden="true"><use href="#callout-icon-info" /></svg>Note
+          </p>
+          <p style="margin:0">The tint, the border and the hue are the stylesheet's. Only the title changed: it is a label on the box now, not a small heading.</p>
+        </div>
+
+        <h2 id="the-second-section">The second section<a class="heading-anchor" href="#the-second-section" aria-label="Link to this section">#</a></h2>
+        <p>Linked to by name from another note, so that a fragment link is exercised rather than assumed. The anchor it resolves to is Hugo's, not one computed by the filter; the two agree for the headings Obsidian actually produces and can diverge on punctuation.</p>
+
+        <h2 id="the-third-section">The third section, whose heading is long enough to wrap in a narrow rail<a class="heading-anchor" href="#the-third-section" aria-label="Link to this section">#</a></h2>
+        <p>A contents list is much narrower than the prose it describes, so its longest entry wraps where the heading itself does not. What that wrap looks like — whether the second line hangs, and how far — is a decision, and this is the heading that forces it to be made.</p>
+
+        <h2 id="sticky-positioning">Sticky positioning<a class="heading-anchor" href="#sticky-positioning" aria-label="Link to this section">#</a></h2>
+        <p>The margin is sticky, so it stays in view while this text moves past it. The thing to watch is what happens at the very top and the very bottom of the page: at the top it should not overlap the masthead, and at the bottom it should not run past the footer.</p>
+
+        <h2 id="where-the-current-section-is">Where the current section is<a class="heading-anchor" href="#where-the-current-section-is" aria-label="Link to this section">#</a></h2>
+        <p>Highlighting the section currently on screen turns a list of links into a sense of place. The heading above is only a fifth larger than the text it introduces, and it still reads as a heading — because it is bolder, darker, and has three times the space above it that it has below.</p>
+
+        <div class="callout callout-warning">
+          <p class="callout-title">
+            <svg class="callout-icon" aria-hidden="true"><use href="#callout-icon-alert-triangle" /></svg>Warning
+          </p>
+          <p style="margin:0">A second hue, near enough the first to show the set still holds together at label size.</p>
+        </div>
+
+        <h2 id="backlinks-in-the-rail">Backlinks, in the rail rather than at the foot<a class="heading-anchor" href="#backlinks-in-the-rail" aria-label="Link to this section">#</a></h2>
+        <p>A reader who wants to know what else cites a note wants that while they are reading it, not four screens below where they stopped. Moving the list into the margin is most of the argument for having a margin at all.</p>
+
+        <h2 id="below-twelve-hundred-pixels">Below twelve hundred pixels<a class="heading-anchor" href="#below-twelve-hundred-pixels" aria-label="Link to this section">#</a></h2>
+        <p>The grid becomes one column and the margin's facts and section map are hidden — but the hairline under the masthead survives, so a narrow screen still knows how far through the note it is. The dateline appears in their place, which is the only thing on this page that exists for one width and not the other.</p>
+
+        <h2 id="printing">Printing<a class="heading-anchor" href="#printing" aria-label="Link to this section">#</a></h2>
+        <p>An essay is a thing people print. The margin should not print, the masthead controls should not print, and external links should print their targets.</p>
+
+        <h2 id="the-end-of-the-note">The end of the note<a class="heading-anchor" href="#the-end-of-the-note" aria-label="Link to this section">#</a></h2>
+        <p>The last section, so that scrolling to the bottom is a thing that can be done and the footer's spacing beneath a long article can be seen.</p>
+      </article>
+
+      <aside class="note-margin">
+        <div class="fact-block hue-2" style="padding:0 0 1.25rem; margin-bottom:1.25rem; border-bottom:1px solid var(--border)">
+          <p class="label" style="color:var(--topic)">Reference &middot; Lighting</p>
+          <p class="chip topic-lighting hue-2" style="margin:0 0 0.9rem">
+            <svg class="mark" aria-hidden="true"><use href="#mark-sapling" /></svg>sapling
+          </p>
+          <p style="margin:0 0 1.1rem; line-height:1.6; color:var(--text); text-wrap:pretty">A note long enough to scroll, sectioned enough to have a table of contents.</p>
+          <dl style="margin:0">
+            <div class="fact-row">
+              <dt>Published</dt>
+              <dd class="fact"><time datetime="2026-08-14">14 Aug 2026</time></dd>
+            </div>
+            <div class="fact-row">
+              <dt>Updated</dt>
+              <dd class="fact"><time datetime="2026-09-02">2 Sep 2026</time></dd>
+            </div>
+            <div class="fact-row">
+              <dt>Reading</dt>
+              <dd class="fact">3 min</dd>
+            </div>
+          </dl>
+        </div>
+
+        <nav class="map-nav" aria-labelledby="map-title">
+          <h2 id="map-title" class="label">Sections</h2>
+          <ol class="map" style="--widest:62">
+            <li style="--w:62"><a href="#the-first-section"><span class="map-name">The first section</span><span class="map-bar" aria-hidden="true"><span class="map-fill"></span></span></a></li>
+            <li style="--w:54"><a href="#the-second-section"><span class="map-name">The second section</span><span class="map-bar" aria-hidden="true"><span class="map-fill"></span></span></a></li>
+            <li style="--w:55"><a href="#the-third-section"><span class="map-name">The third section, whose heading is long enough to wrap in a narrow rail</span><span class="map-bar" aria-hidden="true"><span class="map-fill"></span></span></a></li>
+            <li style="--w:57"><a href="#sticky-positioning"><span class="map-name">Sticky positioning</span><span class="map-bar" aria-hidden="true"><span class="map-fill"></span></span></a></li>
+            <li style="--w:58"><a href="#where-the-current-section-is"><span class="map-name">Where the current section is</span><span class="map-bar" aria-hidden="true"><span class="map-fill"></span></span></a></li>
+            <li style="--w:44"><a href="#backlinks-in-the-rail"><span class="map-name">Backlinks, in the rail rather than at the foot</span><span class="map-bar" aria-hidden="true"><span class="map-fill"></span></span></a></li>
+            <li style="--w:44"><a href="#below-twelve-hundred-pixels"><span class="map-name">Below twelve hundred pixels</span><span class="map-bar" aria-hidden="true"><span class="map-fill"></span></span></a></li>
+            <li style="--w:40"><a href="#printing"><span class="map-name">Printing</span><span class="map-bar" aria-hidden="true"><span class="map-fill"></span></span></a></li>
+            <li style="--w:27"><a href="#the-end-of-the-note"><span class="map-name">The end of the note</span><span class="map-bar" aria-hidden="true"><span class="map-fill"></span></span></a></li>
+          </ol>
+        </nav>
+
+        <nav class="backlinks" aria-labelledby="backlinks-title" style="padding-top:1.25rem; border-top:1px solid var(--border)">
+          <h2 id="backlinks-title" class="label">Linked from</h2>
+          <ul style="list-style:none; margin:0; padding:0; display:grid; gap:0.75rem">
+            <li>
+              <a href="/every-element/" style="font-size:0.9rem">Every Element</a>
+              <p style="margin:0.1rem 0 0; font-size:0.8rem; line-height:1.45; color:var(--muted)">One page carrying every element the theme styles.</p>
+            </li>
+          </ul>
+        </nav>
+      </aside>
+
+      <aside class="note-side" style="margin-top:9rem; padding-left:0.9rem; border-left:1px solid var(--border); font-size:0.8rem; line-height:1.5; color:var(--muted)">
+        <span style="vertical-align:super; font-size:0.7em; margin-right:0.3em">1</span>Sidenotes are lifted out of Hugo's endnote list and placed beside the line that cites them, on the reader's machine. Nothing about generation changes.
+      </aside>
+    </div>
+  </main>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="callout-sprite" aria-hidden="true">
+    <symbol id="callout-icon-info" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8h.01" />
+        <path d="M12 11v5" />
+      </g>
+    </symbol>
+    <symbol id="callout-icon-alert-triangle" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.5 2.5 20.5h19L12 3.5Z" />
+        <path d="M12 10v4.5" />
+        <path d="M12 17.5h.01" />
+      </g>
+    </symbol>
+  </svg>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="mark-sprite" aria-hidden="true">
+    <symbol id="mark-seedling" viewBox="0 0 32 32">
+      <g fill="currentColor">
+        <path d="M14 29V16a2 2 0 0 1 4 0v13a2 2 0 0 1-4 0Z" />
+        <path d="M16 21c-6 0-10-4.5-10-10.5 6 0 10 4.5 10 10.5Z" />
+      </g>
+    </symbol>
+    <symbol id="mark-sapling" viewBox="0 0 32 32">
+      <g fill="currentColor">
+        <path d="M14 29V16a2 2 0 0 1 4 0v13a2 2 0 0 1-4 0Z" />
+        <path d="M16 21c-6 0-10-4.5-10-10.5 6 0 10 4.5 10 10.5Z" />
+        <path d="M16 17c0-6.5 4.5-11 11-11 0 6.5-4.5 11-11 11Z" />
+      </g>
+    </symbol>
+    <symbol id="mark-evergreen" viewBox="0 0 32 32">
+      <g fill="currentColor">
+        <path d="M14 29V16a2 2 0 0 1 4 0v13a2 2 0 0 1-4 0Z" />
+        <path d="M16 21c-6 0-10-4.5-10-10.5 6 0 10 4.5 10 10.5Z" />
+        <path d="M16 17c0-6.5 4.5-11 11-11 0 6.5-4.5 11-11 11Z" />
+        <circle cx="16" cy="7" r="3.4" />
+        <circle cx="10.5" cy="11" r="2.8" />
+        <circle cx="21.5" cy="11" r="2.8" />
+      </g>
+    </symbol>
+  </svg>
+
+  <footer>
+    <hr />
+    <p>&copy; 2026 Cory Gyarmathy</p>
+    <ul>
+      <li><a href="https://github.com/corygyarmathy">GitHub</a></li>
+      <li><span class="link-placeholder">Projects</span></li>
+      <li><span class="link-placeholder">Resume</span></li>
+      <li><a href="/notes/">All notes</a></li>
+      <li><a href="/index.xml">RSS</a></li>
+    </ul>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;\&quot;light\&quot; | \&quot;dark\&quot;&quot;,&quot;section&quot;:&quot;Theme&quot;}}">
+class Component extends DCLogic {
+  componentDidMount() {
+    const root = document.documentElement;
+    root.dataset.theme = this.props.theme ?? "light";
+    root.dataset.themeSource = "user";
+    this.wireSectionMap();
+  }
+  componentDidUpdate() {
+    document.documentElement.dataset.theme = this.props.theme ?? "light";
+  }
+
+  // The reading line, as baseof.html computes it: one line a fifth of a
+  // viewport down, accelerating over the last screenful so it lands on the
+  // foot of the article at the scroll limit. Drives the section map's fills,
+  // the current-section highlight, and the single bar under the masthead.
+  wireSectionMap() {
+    const nav = document.querySelector(".map");
+    const article = document.querySelector(".note-main");
+    const bar = document.getElementById("read-progress");
+    if (!article || nav && nav.dataset.wired) return;
+    if (nav) nav.dataset.wired = "1";
+
+    const sections = [];
+    document.querySelectorAll(".map a[href^='#']").forEach((a) => {
+      const heading = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+      if (heading) sections.push({ link: a, heading });
+    });
+    let current = -1;
+
+    const readingLine = (scrollY, articleEnd) => {
+      const height = window.innerHeight;
+      const limit = Math.max(0, document.documentElement.scrollHeight - height);
+      let line = scrollY + height * 0.2;
+      const unreachable = articleEnd - (limit + height * 0.2);
+      const span = Math.min(height, limit);
+      if (unreachable > 0 && span > 0) {
+        const ramp = (scrollY - (limit - span)) / span;
+        line += unreachable * Math.max(0, Math.min(1, ramp));
+      }
+      return line;
+    };
+
+    const update = () => {
+      const scrollY = window.scrollY || 0;
+      const box = article.getBoundingClientRect();
+      const articleTop = box.top + scrollY;
+      const articleEnd = box.bottom + scrollY;
+      const line = readingLine(scrollY, articleEnd);
+
+      if (bar) {
+        const through = (line - articleTop) / Math.max(1, articleEnd - articleTop);
+        bar.style.width = (Math.max(0, Math.min(1, through)) * 100).toFixed(2) + "%";
+      }
+      if (!sections.length) return;
+
+      const tops = sections.map((s) => s.heading.getBoundingClientRect().top + scrollY);
+      let next = -1;
+      for (let i = sections.length - 1; i >= 0; i--) {
+        if (tops[i] <= line) { next = i; break; }
+      }
+      if (next !== current) {
+        if (current >= 0) sections[current].link.classList.remove("current");
+        if (next >= 0) sections[next].link.classList.add("current");
+        current = next;
+      }
+      for (let i = 0; i < sections.length; i++) {
+        let fill;
+        if (i > current) fill = 0;
+        else if (i < current) fill = 1;
+        else {
+          const start = tops[i];
+          const end = i + 1 < sections.length ? tops[i + 1] : articleEnd;
+          fill = end > start ? (line - start) / (end - start) : 1;
+        }
+        sections[i].link.style.setProperty("--fill", Math.max(0, Math.min(1, fill)).toFixed(3));
+      }
+    };
+
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    if (window.ResizeObserver) new ResizeObserver(update).observe(article);
+    update();
+  }
+
+  renderVals() {
+    return {
+      toggleTheme: () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>
