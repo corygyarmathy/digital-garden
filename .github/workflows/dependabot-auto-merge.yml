@@ -1,0 +1,56 @@
+name: dependabot-auto-merge
+
+# Schedules every Dependabot PR for merge, majors included. The ruleset's
+# required `garden ci` check is the actual gate. Follows dotfiles' workflow of
+# the same name.
+#
+# These merge unread because the diff is a SHA, which review says nothing about,
+# and a PR waiting for a human goes stale. The 7-day cooldown in dependabot.yml
+# is what guards against a compromised release (security updates skip it).
+#
+# `garden ci` runs checkout and nix-installer-action but not
+# create-pull-request, which only flake-update.yml uses. A bump that breaks that
+# one merges green and shows up as a failed flake-update run.
+#
+# DEPENDABOT_MERGE_TOKEN is a fine-grained PAT scoped to this repository, with
+# read and write on Contents, Pull requests and Workflows:
+#
+#   - Not GITHUB_TOKEN: these PRs edit .github/workflows, which GITHUB_TOKEN can
+#     never be allowed to merge, and its merges do not trigger ci.yml on master.
+#   - Not FLAKE_UPDATE_TOKEN: that one is handed to third-party actions, so it
+#     stays without Workflows access.
+#   - Stored under *Dependabot* secrets: runs triggered by Dependabot cannot
+#     read Actions secrets.
+#
+# The strict policy blocks a PR that master has moved past. Dependabot's weekly
+# run rebases it, and auto-merge stays armed across the rebase.
+
+on:
+  pull_request:
+    branches: [master]
+
+# Nothing here uses GITHUB_TOKEN.
+permissions: {}
+
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  auto-merge:
+    name: enable auto-merge
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    steps:
+      # Idempotent, so the re-run after each Dependabot rebase is safe.
+      - name: Enable auto-merge
+        env:
+          GH_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::DEPENDABOT_MERGE_TOKEN is empty. Add it under Settings > Secrets and variables > Dependabot, not Actions."
+            exit 1
+          fi
+          gh pr merge --auto --squash "$PR_URL"
