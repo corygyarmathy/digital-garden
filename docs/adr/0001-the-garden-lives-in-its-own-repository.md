@@ -30,7 +30,7 @@ ADR 0009 argued for staying. It was written as a decision about where the seams 
 
 - The garden has its own tracker, plans and glossary, and its own CI gate, none of whose checks boots a machine.
 - The preview runs from a checkout of this repository, or from anywhere with `nix run github:corygyarmathy/digital-garden#garden-preview`, without evaluating a host.
-- The publish boundary is asserted before a change goes live, by dotfiles' VM check during the lock bump. A change that leaks a private note fails there, and the deployed garden stays on the last good revision. This repository's own checks do not assert the boundary yet; the [test seam](../plans/garden-test-seam.md) adds that.
+- The publish boundary is asserted before a change goes live, by dotfiles' VM check during the lock bump. A change that leaks a private note fails there, and the deployed garden stays on the last good revision. This repository's own checks do not assert the boundary yet; the [boundary check](https://github.com/corygyarmathy/digital-garden/issues/18) adds that.
 
 **Negative**
 

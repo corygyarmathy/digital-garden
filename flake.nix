@@ -75,6 +75,10 @@
             inherit pkgs;
             garden = gardenFor pkgs;
           };
+          publish-boundary = import ./checks/publish-boundary.nix {
+            inherit pkgs;
+            garden = gardenFor pkgs;
+          };
           fmt-gate = import ./checks/fmt-gate.nix {
             inherit pkgs;
             formatter = self.formatter.${system};

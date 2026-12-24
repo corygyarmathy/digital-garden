@@ -35,11 +35,13 @@ keeps the generator replaceable: it is handed files already named what they
 will be served as, pointing at each other by those names, so swapping one
 generator for another cannot silently move a page. See `slugify`.
 
-Obsidian's internal-only syntax is stripped rather than rendered: %% comments
-and ^block identifiers never leave the vault. A link to a block
+Obsidian's internal-only syntax is stripped rather than rendered: %% comments,
+HTML comments and ^block identifiers never leave the vault. They are stripped
+before anything else reads the body, so a comment cannot ship an attachment,
+make a backlink, hide a leading H1 or count as words. A link to a block
 ([[Note#^id]]) drops its fragment, because the id it names does not survive;
 a link to a heading in the same note ([[#Heading]]) is rewritten to an
-ordinary fragment link. See OBSIDIAN_INTERNAL and `rewrite`.
+ordinary fragment link. See INTERNAL and `rewrite`.
 
 Published notes are FLATTENED to the root of the staging tree, so the site's
 URLs are `/some-essay/` rather than `/whatever-folder/some-essay/`. The vault's
@@ -61,7 +63,8 @@ Flattening makes filenames the global namespace, which the link rewriter below
 already assumed (it resolves wikilinks by stem). Two published notes sharing a
 URL is therefore a hard error rather than a silent drop — and the check is on
 the URL, not the filename, because "Some Note" and "some-note" are two files
-and one page.
+and one page. A note at a URL the renderer generates itself is refused for the
+same reason; see RESERVED_URLS.
 
 A shelf is the leaf folder a note is filed in, slugified (`note_topic`), and
 distinct folders can slug to the same shelf: the vault holds three different
@@ -169,19 +172,26 @@ FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 # (?!\() rejects [[1]](url) — pasted Wikipedia prose is full of these.
 # The target may be empty, which is Obsidian's same-note link: [[#Heading]].
 LINK = re.compile(r"(!?)\[\[([^\]|#]*)(#[^\]|]*)?(?:\|([^\]]*))?\]\](?!\()")
-# deliberately not a YAML parser: we accept exactly one literal spelling
-PUBLISH_TRUE = re.compile(r"^publish:\s*true\s*(?:#.*)?$", re.M | re.I)
-# Obsidian's internal annotations, matched in one alternation so that code
+# deliberately not a YAML parser: we accept exactly one literal spelling, and
+# case matters. The guard on the staging tree in dotfiles' module is
+# case-sensitive too, so a looser match here stages a note that then refuses the
+# whole build.
+PUBLISH_TRUE = re.compile(r"^publish:\s*true\s*(?:#.*)?$", re.M)
+# What the author wrote for themselves, matched in one alternation so that code
 # wins over everything: a fenced block or an inline span is kept whole, while
-# a %% comment or a trailing ^block-id is dropped. The comment pattern needs
-# its closing %% — an unclosed marker is left alone, because Obsidian's
+# a comment or a trailing ^block-id is dropped. The %% pattern needs its
+# closing %% — an unclosed marker is left alone, because Obsidian's
 # comment-to-end-of-file rule would let one stray keystroke delete half a
-# published note. Fences are backtick-only; tilde fences are rare enough that
+# published note. An unclosed <!-- that opens a line does run to the end:
+# CommonMark says so, so the renderer hides that text whatever is done here,
+# and leaving it would ship the attachments nobody can see it embeds. Fences are backtick-only; tilde fences are rare enough that
 # treating their contents as prose is the acceptable failure.
-OBSIDIAN_INTERNAL = re.compile(
+INTERNAL = re.compile(
     r"(^`{3,}[^\n]*\n.*?^`{3,}[ \t]*$)"  # fenced code block — kept
     r"|(`+[^`\n]*`+)"  # inline code span — kept
-    r"|%%.*?%%"  # comment — dropped
+    r"|%%.*?%%"  # Obsidian comment — dropped
+    r"|<!--.*?-->"  # HTML comment — dropped
+    r"|^ {0,3}<!--.*\Z"  # unclosed HTML comment — dropped to the end
     r"| ?\^[A-Za-z0-9-]+[ \t]*$",  # block identifier — dropped
     re.M | re.S,
 )
@@ -225,6 +235,9 @@ ATTACHMENTS = "attachments"
 # the bonsai's markup. lib/hugo.nix moves it out of the content tree by this
 # name before Hugo runs, so the two files agree on it and nothing else does.
 BONSAI = "bonsai.html"
+# URLs the renderer generates, which a note would silently replace: Hugo writes
+# the note over the page and reports success. lib/hugo.nix makes these.
+RESERVED_URLS = {"notes"}
 ATTACHMENT_SUFFIXES = {
     ".png",
     ".jpg",
@@ -444,6 +457,14 @@ def split_frontmatter(text):
     if not isinstance(front, dict):
         return None
     return front, text[m.end() :]
+
+
+def strip_internal(text):
+    """The note without its comments and block ids, frontmatter untouched."""
+    m = FRONTMATTER.match(text)
+    start = m.end() if m else 0
+    body = INTERNAL.sub(lambda m: m.group(1) or m.group(2) or "", text[start:])
+    return text[:start] + body
 
 
 def coalesce_aliases(front):
@@ -717,13 +738,27 @@ def main(argv):
             print(f"  {first}\n  {second}", file=sys.stderr)
         return 1
 
+    reserved = sorted(RESERVED_URLS & taken.keys())
+    if reserved:
+        print(
+            "published notes take a URL the site generates; rename them:",
+            file=sys.stderr,
+        )
+        for slug in reserved:
+            print(f"  {published[taken[slug]][0]} (/{slug}/)", file=sys.stderr)
+        return 1
+
     # ---- pass 2: read frontmatter, so a thesis is known before anything is
     #              written and an unusable note is dropped before it is linked -
+    # Everything below reads a note from `visible`. Only the ledger reads the
+    # text in `published`: it hashes the note as it is on disk, so changing what
+    # is stripped does not re-date every note.
+    visible = {key: strip_internal(text) for key, (_, text) in published.items()}
     fronts = {}  # stem(lower) -> (frontmatter mapping, body)
     theses = {}  # slug -> one-line claim, since a rewritten link carries a slug
     titles = {}  # slug -> display title, for backlinks and for the write loop
-    for key, (rel, text) in sorted(published.items()):
-        split = split_frontmatter(text)
+    for key, (rel, _) in sorted(published.items()):
+        split = split_frontmatter(visible[key])
         if split is None:
             print(f"unparseable frontmatter, not publishing: {rel}", file=sys.stderr)
             skipped += 1
@@ -819,11 +854,11 @@ def main(argv):
     # in `published` - because a backlink that does not agree with the forward
     # link it came from is worse than no backlink at all.
     backlinks = {}  # target slug -> {source slug}
-    for key, (rel, text) in sorted(published.items()):
+    for key, (rel, _) in sorted(published.items()):
         if rel.name.lower() == "index.md":
             continue  # see the module docstring
         source = slugify(rel.stem)
-        for m in LINK.finditer(text):
+        for m in LINK.finditer(visible[key]):
             embed, target, _heading, _alias = m.groups()
             if embed:
                 continue  # an image is not a citation
@@ -882,7 +917,7 @@ def main(argv):
         # note is just as much of a leak in an `aliases:` list as it is in prose.
         # That rewriting can itself invalidate the YAML, which is why this is
         # re-checked here having already parsed in pass 2.
-        split = split_frontmatter(LINK.sub(rewrite, text))
+        split = split_frontmatter(LINK.sub(rewrite, visible[key]))
         if split is None:
             print(
                 f"link rewriting broke the frontmatter, dropping: {rel}",
@@ -900,11 +935,6 @@ def main(argv):
         heading = LEADING_H1.match(body)
         if heading:
             body = body[heading.end() :]
-
-        # Obsidian's internal annotations - %% comments and ^block ids -
-        # never leave the vault. One pass, so that code (fenced or inline) is
-        # never touched by it.
-        body = OBSIDIAN_INTERNAL.sub(lambda m: m.group(1) or m.group(2) or "", body)
 
         # Always explicit, because the file is about to be renamed to its slug
         # and a generator falling back to the filename for a title would then
