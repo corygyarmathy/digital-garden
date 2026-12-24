@@ -270,7 +270,7 @@ a.masthead-title:hover {
  *   2 links  158.5 + 20 +           (57 + 20 + 57) + 20 + 64  =  396.5px
  *   1 link   158.5 + 20 +                      57  + 20 + 64  =  319.5px
  *
- * and the first two steps sit about a rem above their numbers: 31 and 26rem.
+ * and the first two steps sit a rem or two above their numbers: 32 and 26rem.
  * They count from the END of the list, so a shorter list loses nothing until
  * it has to and the last link is the last to go. A 360px phone leaves a 312px
  * bar, so below 22rem the name shrinks and the link closes up to keep both,
@@ -297,7 +297,7 @@ a.masthead-title:hover {
   white-space: nowrap;
 }
 
-@container (max-width: 31rem) {
+@container (max-width: 32rem) {
   .masthead-links > li:nth-last-child(n + 3) {
     display: none;
   }
