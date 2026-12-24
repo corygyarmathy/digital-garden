@@ -9,8 +9,9 @@ name: flake-update
 # here can fail only at dotfiles' lock-bump gate.
 #
 # One job, unlike dotfiles' updater: there is one input and no host closure to
-# diff, so the PR records the nixpkgs revision range and `garden ci` does the
-# rest.
+# diff. The lock pins one nixpkgs commit, which says nothing about what moved,
+# so the PR names the versions that changed. An update that leaves everything
+# this repository builds identical opens no PR (see lock-inventory.sh).
 #
 # Checkout and PR creation use FLAKE_UPDATE_TOKEN (a fine-grained PAT scoped to
 # this repository) rather than the default GITHUB_TOKEN: GitHub suppresses
@@ -51,7 +52,9 @@ jobs:
         id: update
         run: |
           set -euo pipefail
+          inventory=.github/workflows/lock-inventory.sh
           before="$(jq -r .nodes.nixpkgs.locked.rev flake.lock)"
+          "$inventory" > "$RUNNER_TEMP/before.json"
           nix flake update
           if git diff --quiet -- flake.lock; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -59,10 +62,33 @@ jobs:
             exit 0
           fi
           after="$(jq -r .nodes.nixpkgs.locked.rev flake.lock)"
+          "$inventory" > "$RUNNER_TEMP/after.json"
+
+          # Names of the outputs whose store path differs, added and removed
+          # ones included.
+          rebuilt="$(jq -rn --slurpfile a "$RUNNER_TEMP/before.json" --slurpfile b "$RUNNER_TEMP/after.json" '
+            $a[0].outputs as $a | $b[0].outputs as $b
+            | [($a + $b) | keys[] | select($a[.] != $b[.])] | join(", ")')"
+          if [ -z "$rebuilt" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::nixpkgs moved ($before -> $after) but nothing this repository builds did. Skipping PR."
+            exit 0
+          fi
+
+          versions="$(jq -rn --slurpfile a "$RUNNER_TEMP/before.json" --slurpfile b "$RUNNER_TEMP/after.json" '
+            $a[0].versions as $a | $b[0].versions as $b
+            | $b | keys[] | select($a[.] != $b[.]) | "- \(.): \($a[.]) -> \($b[.])"')"
+          summary="${versions:-No tracked version changed; dependencies were rebuilt.}"
+          summary="$summary"$'\n\n'"Rebuilt: $rebuilt"
+          echo "$summary"
+
           {
             echo "changed=true"
             echo "before=$before"
             echo "after=$after"
+            echo 'summary<<SUMMARY_EOF'
+            echo "$summary"
+            echo 'SUMMARY_EOF'
           } >> "$GITHUB_OUTPUT"
 
       - name: Open / update the flake bump PR
@@ -79,10 +105,14 @@ jobs:
           commit-message: |
             build(nix): update flake.lock
 
+            ${{ steps.update.outputs.summary }}
+
             nixpkgs: ${{ steps.update.outputs.before }} -> ${{ steps.update.outputs.after }}
             https://github.com/NixOS/nixpkgs/compare/${{ steps.update.outputs.before }}...${{ steps.update.outputs.after }}
           body: |
             Automated `flake.lock` update, so the preview and this repository's checks build with the nixpkgs the fleet is about to serve the site with.
+
+            ${{ steps.update.outputs.summary }}
 
             nixpkgs: [`${{ steps.update.outputs.before }}...${{ steps.update.outputs.after }}`](https://github.com/NixOS/nixpkgs/compare/${{ steps.update.outputs.before }}...${{ steps.update.outputs.after }})
 
