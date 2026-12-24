@@ -33,6 +33,9 @@ excludes = [
   # across action boundaries, which changes rendered whitespace. The render
   # check (checks/render.nix) is what covers these files.
   "lib/hugo/layouts/**",
+  # Exported design references and the stylesheet frozen beside them, kept as
+  # they were received (docs/plans/garden-redesign-handoff.md).
+  "docs/plans/garden-redesign/**",
 ]
 priority = 1
 

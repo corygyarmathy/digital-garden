@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="modules/services/digital-garden/lib/hugo/assets/main.css" />
+<style>
+  /* Overrides the theme would absorb into main.css. Nothing here is new
+     machinery — it is the settled scale (five sizes) and the two component
+     changes, expressed against the stylesheet's own custom properties. */
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.2rem; }
+  h3 { font-size: 1.05rem; }
+  .masthead-links { font-size: 0.9rem; }
+  .dateline { font-size: 0.9rem; }
+  /* Facts speak in mono: dates, counts, reading time, shelf. */
+  .fact { font-family: var(--mono-font); font-variant-numeric: tabular-nums; }
+  /* The label that opens a margin block or a callout. */
+  .label {
+    margin: 0 0 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  /* A maturity word, chipped. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.55rem 0.2rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-family: var(--mono-font);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .chip[class*="hue-"] {
+    border-color: color-mix(in srgb, var(--topic) 35%, transparent);
+    background: color-mix(in srgb, var(--topic) 10%, transparent);
+    color: var(--topic);
+  }
+  /* The three-column armature, shared with the note page: the prose keeps the
+     page's centre line and the margin occupies the left track only when there
+     is room for it. */
+  .garden-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 1fr);
+    column-gap: var(--gutter);
+    align-items: start;
+    max-width: calc(var(--measure) + 2 * (15rem + var(--gutter)));
+    margin-inline: auto;
+  }
+  .garden-margin { grid-column: 1; justify-self: end; width: 15rem; padding-top: 1.5rem; }
+  .garden-main { grid-column: 2; }
+  .margin-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.4rem 0;
+    font-size: 0.9rem;
+  }
+  .margin-row + .margin-row { border-top: 1px solid var(--border); }
+  .margin-row dt { display: flex; align-items: center; gap: 0.45rem; color: var(--muted); }
+  .margin-row dd { margin: 0; color: var(--text); }
+  .swatch { width: 9px; height: 9px; flex: none; border-radius: 2px; background: var(--topic, var(--muted)); }
+  @media (max-width: 80rem) {
+    .garden-layout { display: block; }
+    .garden-margin { width: auto; padding-top: 0; }
+  }
+</style>
+</helmet>
+<div class="page">
+  <header class="masthead">
+    <h1 class="masthead-title">Cory Gyarmathy</h1>
+    <ul class="masthead-links">
+      <li><a href="https://github.com/corygyarmathy">GitHub</a></li>
+      <li><span class="link-placeholder">Projects</span></li>
+      <li><span class="link-placeholder">Resume</span></li>
+    </ul>
+    <div class="masthead-tools">
+      <button class="icon-button" id="search-open" aria-label="Search" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path>
+        </svg>
+      </button>
+      <button class="icon-button" id="theme-toggle" aria-label="Change theme" onClick="{{ toggleTheme }}">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5"></circle>
+          <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="garden-layout">
+      <aside class="garden-margin">
+        <h2 class="label">In the garden</h2>
+        <dl style="margin:0 0 2rem">
+          <div class="margin-row">
+            <dt style="color:var(--text)">Notes</dt>
+            <dd class="fact" style="color:var(--strong); font-weight:600">4</dd>
+          </div>
+          <div class="margin-row">
+            <dt><svg class="mark" aria-hidden="true"><use href="#mark-evergreen" /></svg>Evergreen</dt>
+            <dd class="fact">1</dd>
+          </div>
+          <div class="margin-row">
+            <dt><svg class="mark" aria-hidden="true"><use href="#mark-sapling" /></svg>Growing</dt>
+            <dd class="fact">1</dd>
+          </div>
+          <div class="margin-row">
+            <dt><svg class="mark" aria-hidden="true"><use href="#mark-seedling" /></svg>Seedlings</dt>
+            <dd class="fact">2</dd>
+          </div>
+        </dl>
+
+        <h2 class="label">Shelves</h2>
+        <div style="display:flex; height:6px; border-radius:3px; overflow:hidden; margin:0 0 0.9rem">
+          <span class="hue-4" style="width:50%; background:var(--topic)"></span>
+          <span class="hue-2" style="width:25%; background:var(--topic)"></span>
+          <span style="width:25%; background:var(--muted)"></span>
+        </div>
+        <dl style="margin:0">
+          <div class="margin-row hue-4">
+            <dt style="color:var(--text)"><span class="swatch"></span>Slip box</dt>
+            <dd class="fact" style="color:var(--muted)">2</dd>
+          </div>
+          <div class="margin-row hue-2">
+            <dt style="color:var(--text)"><span class="swatch"></span>Lighting</dt>
+            <dd class="fact" style="color:var(--muted)">1</dd>
+          </div>
+          <div class="margin-row">
+            <dt><span class="swatch"></span>Unshelved</dt>
+            <dd class="fact" style="color:var(--muted)">1</dd>
+          </div>
+        </dl>
+
+        <p style="margin:1.5rem 0 0; padding-top:1rem; border-top:1px solid var(--border); font-size:0.8rem; line-height:1.5; color:var(--muted)">Last tended <time class="fact" datetime="2026-09-02">2 Sep 2026</time>. A shelf's colour is the colour its notes take on the tree.</p>
+      </aside>
+
+      <div class="garden-main">
+        <div class="bonsai-plate" style="container-type:inline-size; width:auto; min-width:0; max-width:none; margin:1.5rem 0 0">
+<pre class="bonsai" aria-hidden="true" style="--cols: 46">                    <span class="leaf hue-4 sh-lit" data-note="0">&amp;&amp;&amp;&amp;&amp;</span>
+                 <span class="leaf hue-4 sh-lit" data-note="0">&amp;&amp;&amp;&amp;&amp;</span><span class="leaf hue-4" data-note="0">&amp;&amp;&amp;&amp;&amp;&amp;</span>
+    <span class="leaf hue-2 sh-lit" data-note="1">&amp;&amp;&amp;&amp;</span>        <span class="leaf hue-4 sh-lit" data-note="0">&amp;&amp;&amp;&amp;&amp;</span><span class="leaf hue-4" data-note="0">&amp;&amp;&amp;&amp;</span><span class="leaf hue-4 sh-shade" data-note="0">&amp;&amp;&amp;&amp;</span>        <span class="leaf hue-3" data-note="2">&amp;&amp;&amp;&amp;&amp;&amp;</span>
+  <span class="leaf hue-2 sh-lit" data-note="1">&amp;&amp;&amp;&amp;</span><span class="leaf hue-2" data-note="1">&amp;&amp;&amp;&amp;</span>       <span class="leaf hue-4" data-note="0">&amp;&amp;&amp;&amp;&amp;</span><span class="leaf hue-4 sh-shade" data-note="0">&amp;&amp;&amp;&amp;&amp;&amp;</span>        <span class="leaf hue-3 sh-lit" data-note="2">&amp;&amp;&amp;</span><span class="leaf hue-3" data-note="2">&amp;&amp;&amp;&amp;</span><span class="leaf hue-3 sh-shade" data-note="2">&amp;&amp;&amp;</span>
+   <span class="leaf hue-2" data-note="1">&amp;&amp;&amp;&amp;&amp;&amp;&amp;</span><span class="sh-shade">\</span>       <span class="sh-shade">\</span><span class="leaf hue-4 sh-shade" data-note="0">&amp;&amp;&amp;&amp;&amp;&amp;&amp;</span><span class="sh-shade">/</span>        <span class="sh-lit">/</span><span class="leaf hue-3" data-note="2">&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;</span>
+     <span class="sh-shade">\</span><span class="leaf hue-2 sh-shade" data-note="1">&amp;&amp;&amp;&amp;</span><span class="sh-shade">\</span>        <span class="sh-shade">\</span><span class="leaf hue-4 sh-shade" data-note="0">&amp;&amp;&amp;&amp;&amp;</span><span class="sh-shade">/</span>        <span class="sh-lit">/</span><span class="leaf hue-3 sh-shade" data-note="2">&amp;&amp;&amp;&amp;&amp;&amp;</span>
+        <span class="sh-shade">\</span><span class="leaf hue-2 sh-shade" data-note="1">&amp;&amp;&amp;</span><span class="sh-shade">\</span>       <span class="sh-lit">|</span><span>|||</span><span class="sh-shade">|</span>       <span class="sh-lit">/</span><span class="leaf hue-3 sh-shade" data-note="2">&amp;&amp;&amp;&amp;</span><span class="sh-lit">/</span>
+    <span class="leaf sh-lit" data-note="3">&amp;&amp;&amp;</span>    <span class="sh-shade">\</span><span class="leaf hue-2 sh-shade" data-note="1">&amp;&amp;</span><span class="sh-shade">\</span>     <span class="sh-lit">|</span><span>|||</span><span class="sh-shade">|</span>    <span class="sh-lit">_/</span><span class="leaf hue-3 sh-shade" data-note="2">&amp;&amp;</span><span class="sh-lit">/</span>
+     <span class="leaf" data-note="3">&amp;&amp;&amp;</span>      <span class="sh-shade">\</span><span class="leaf hue-2 sh-shade" data-note="1">&amp;&amp;</span><span class="sh-shade">\</span>  <span class="sh-lit">|</span><span>|||</span><span class="sh-shade">|__/</span><span class="leaf hue-3 sh-shade" data-note="2">&amp;&amp;</span><span class="sh-lit">/</span>
+       <span class="sh-shade">\</span><span class="leaf sh-shade" data-note="3">&amp;</span><span class="sh-shade">\</span>       <span class="sh-shade">\</span><span class="leaf hue-2 sh-shade" data-note="1">&amp;&amp;</span><span class="sh-shade">\</span><span class="sh-lit">|</span><span>|||</span><span class="sh-shade">|_/</span>
+          <span class="sh-shade">\_</span>            <span class="sh-lit">|</span><span>|||</span><span class="sh-shade">|</span>
+                       <span class="sh-lit">|</span><span>|||</span><span class="sh-shade">|</span>
+                      <span class="sh-lit">/|</span><span>|||</span><span class="sh-shade">|\</span>
+                    <span class="sh-lit">_/</span> <span class="sh-lit">|</span><span>|||</span><span class="sh-shade">|</span> <span class="sh-shade">\_</span>
+                 <span class="pot sh-lit">[</span><span class="soil">~~~~~~~~~~~~~~</span><span class="pot sh-shade">]</span>
+                  <span class="pot sh-lit">[</span><span class="pot">____________</span><span class="pot sh-shade">]</span></pre>
+          <p class="bonsai-caption" aria-hidden="true"></p>
+          <div class="bonsai-notes" hidden="hidden">
+            <span data-note="0" data-url="/every-element/"><b>Every Element</b> <span class="bonsai-meta fact">1,402 words &middot; <span class="stage hue-4">evergreen</span></span></span>
+            <span data-note="1" data-url="/a-long-note/"><b>A Long Note</b> <span class="bonsai-meta fact">612 words &middot; <span class="stage hue-2">sapling</span></span></span>
+            <span data-note="2" data-url="/another-note/"><b>Another Note</b> <span class="bonsai-meta fact">184 words &middot; <span class="stage hue-3">seedling</span></span></span>
+            <span data-note="3" data-url="/a-seedling/"><b>A Seedling</b> <span class="bonsai-meta fact">96 words &middot; <span class="stage">seedling</span></span></span>
+          </div>
+        </div>
+
+        <article data-pagefind-body="data-pagefind-body" style="margin-top:2.5rem">
+          <p style="margin:0 0 1.5rem; font-size:1.2rem; line-height:1.45; color:var(--strong); text-wrap:pretty">Notes I am still working out, published while they are still wrong. Each one grows a pad of the tree above; point at any of them to see which.</p>
+
+          <p>Two shelves and a doorstep. <strong>Lighting</strong> is the one I actually work in — <a href="/a-long-note/" data-maturity="sapling" class="topic-lighting hue-2">A Long Note<svg class="mark" aria-hidden="true"><use href="#mark-sapling" /></svg></a> is the outlier there, long enough to scroll and sectioned enough to need a map, and <a href="/another-note/" data-maturity="seedling" class="topic-lighting hue-2">Another Note<svg class="mark" aria-hidden="true"><use href="#mark-seedling" /></svg></a> is the short case I keep for comparison.</p>
+
+          <p><strong>The slip box</strong> is where the loose thinking goes, and most of it is not worth your time yet. <a href="/every-element/" data-maturity="evergreen" class="topic-slip-box hue-4">Every Element<svg class="mark" aria-hidden="true"><use href="#mark-evergreen" /></svg></a> is the exception: it is the page I judge every change to this site against, so it is the one thing here that is actually finished.</p>
+
+          <p>Everything else sits at the root, unshelved and uncoloured, which is where a note lives until I know what it is about. Those are reachable from <a href="/notes/">all notes</a> and nowhere else — linking one from here would give it a backlink and push it out of the seedling stage.</p>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="mark-sprite" aria-hidden="true">
+    <symbol id="mark-seedling" viewBox="0 0 32 32">
+      <g fill="currentColor">
+        <path d="M14 29V16a2 2 0 0 1 4 0v13a2 2 0 0 1-4 0Z" />
+        <path d="M16 21c-6 0-10-4.5-10-10.5 6 0 10 4.5 10 10.5Z" />
+      </g>
+    </symbol>
+    <symbol id="mark-sapling" viewBox="0 0 32 32">
+      <g fill="currentColor">
+        <path d="M14 29V16a2 2 0 0 1 4 0v13a2 2 0 0 1-4 0Z" />
+        <path d="M16 21c-6 0-10-4.5-10-10.5 6 0 10 4.5 10 10.5Z" />
+        <path d="M16 17c0-6.5 4.5-11 11-11 0 6.5-4.5 11-11 11Z" />
+      </g>
+    </symbol>
+    <symbol id="mark-evergreen" viewBox="0 0 32 32">
+      <g fill="currentColor">
+        <path d="M14 29V16a2 2 0 0 1 4 0v13a2 2 0 0 1-4 0Z" />
+        <path d="M16 21c-6 0-10-4.5-10-10.5 6 0 10 4.5 10 10.5Z" />
+        <path d="M16 17c0-6.5 4.5-11 11-11 0 6.5-4.5 11-11 11Z" />
+        <circle cx="16" cy="7" r="3.4" />
+        <circle cx="10.5" cy="11" r="2.8" />
+        <circle cx="21.5" cy="11" r="2.8" />
+      </g>
+    </symbol>
+  </svg>
+
+  <footer>
+    <hr />
+    <p>&copy; 2026 Cory Gyarmathy</p>
+    <ul>
+      <li><a href="https://github.com/corygyarmathy">GitHub</a></li>
+      <li><span class="link-placeholder">Projects</span></li>
+      <li><span class="link-placeholder">Resume</span></li>
+      <li><a href="/notes/">All notes</a></li>
+      <li><a href="/index.xml">RSS</a></li>
+    </ul>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;\&quot;light\&quot; | \&quot;dark\&quot;&quot;,&quot;section&quot;:&quot;Theme&quot;},&quot;showMargin&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Layout&quot;}}">
+class Component extends DCLogic {
+  componentDidMount() {
+    const root = document.documentElement;
+    root.dataset.theme = this.props.theme ?? "light";
+    root.dataset.themeSource = "user";
+    this.wireBonsai();
+  }
+  componentDidUpdate() {
+    document.documentElement.dataset.theme = this.props.theme ?? "light";
+  }
+
+  wireBonsai() {
+    const plate = document.querySelector(".bonsai-plate");
+    if (!plate || plate.dataset.wired) return;
+    plate.dataset.wired = "1";
+    const tree = plate.querySelector(".bonsai");
+    const caption = plate.querySelector(".bonsai-caption");
+    const store = plate.querySelector(".bonsai-notes");
+    if (!tree || !caption || !store) return;
+    const idle = "Point at any foliage to see the note it grew from.";
+    let lit = [];
+    const show = (index) => {
+      lit.forEach((c) => c.classList.remove("lit"));
+      lit = [];
+      const entry = index === null ? null : store.querySelector('[data-note="' + index + '"]');
+      if (!entry) { caption.textContent = idle; return; }
+      lit = Array.from(tree.querySelectorAll('[data-note="' + index + '"]'));
+      lit.forEach((c) => c.classList.add("lit"));
+      caption.innerHTML = entry.innerHTML;
+    };
+    tree.addEventListener("mouseover", (e) => {
+      const cell = e.target.closest && e.target.closest("[data-note]");
+      if (cell) show(cell.dataset.note);
+    });
+    tree.addEventListener("mouseleave", () => show(null));
+    show(null);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    this.grow(tree);
+  }
+
+  grow(tree) {
+    const cells = Array.from(tree.querySelectorAll("span"));
+    cells.forEach((c) => c.classList.add("off"));
+    tree.classList.add("growing");
+    const order = cells.slice().reverse();
+    const GROWTH = 2600, FRESH = 170;
+    const start = Date.now();
+    let at = 0, settled = 0;
+    const timer = setInterval(() => {
+      const elapsed = Date.now() - start;
+      const reached = (elapsed / GROWTH) * order.length;
+      const hardened = ((elapsed - FRESH) / GROWTH) * order.length;
+      while (at < order.length && at <= reached) {
+        order[at].classList.add("new");
+        order[at++].classList.remove("off");
+      }
+      while (settled < at && settled <= hardened) order[settled++].classList.remove("new");
+      if (settled >= order.length) {
+        clearInterval(timer);
+        cells.forEach((c) => { c.classList.remove("off"); c.classList.remove("new"); });
+        tree.classList.remove("growing");
+      }
+    }, 16);
+  }
+
+  renderVals() {
+    return {
+      toggleTheme: () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

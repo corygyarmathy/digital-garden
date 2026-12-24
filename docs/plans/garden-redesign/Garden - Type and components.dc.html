@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas" />
+<link rel="stylesheet" href="modules/services/digital-garden/lib/hugo/assets/main.css" />
+<script>document.documentElement.dataset.theme = "light"; document.documentElement.dataset.themeSource = "user";</script>
+</helmet>
+
+<section style="display:flex; flex-wrap:nowrap; gap:72px; align-items:flex-start; padding:48px; width:max-content">
+
+  <div id="4a" style="width:720px; flex:none">
+    <div style="display:flex; align-items:baseline; gap:12px; margin-bottom:14px">
+      <span style="font-family:var(--mono-font); font-size:13px; font-weight:600; letter-spacing:0.04em; color:var(--bg); background:var(--brand); padding:3px 8px; border-radius:3px">4a</span>
+      <span style="font-family:var(--mono-font); font-size:13px; color:var(--muted)">Quiet scale — five sizes; weight and colour carry the hierarchy</span>
+    </div>
+
+    <div style="border:1px solid var(--border); border-radius:6px; background:var(--bg); padding:2.5rem 2rem">
+
+      <p style="margin:0 0 1.25rem; font-family:var(--mono-font); font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)">The scale</p>
+      <div style="display:grid; gap:0.9rem; margin-bottom:2.5rem; padding-bottom:2rem; border-bottom:1px solid var(--border)">
+        <div style="display:grid; grid-template-columns:5.5rem 1fr; gap:1rem; align-items:baseline">
+          <span style="font-family:var(--mono-font); font-size:0.75rem; color:var(--muted)">1.75 / 1.2</span>
+          <span style="font-size:1.75rem; font-weight:600; line-height:1.2; color:var(--strong); letter-spacing:-0.01em">Note title</span>
+        </div>
+        <div style="display:grid; grid-template-columns:5.5rem 1fr; gap:1rem; align-items:baseline">
+          <span style="font-family:var(--mono-font); font-size:0.75rem; color:var(--muted)">1.2 / 1.45</span>
+          <span style="font-size:1.2rem; line-height:1.45; color:var(--strong)">Thesis, and section headings</span>
+        </div>
+        <div style="display:grid; grid-template-columns:5.5rem 1fr; gap:1rem; align-items:baseline">
+          <span style="font-family:var(--mono-font); font-size:0.75rem; color:var(--muted)">1 / 1.6</span>
+          <span style="font-size:1rem; line-height:1.6">Body — the one size that must not move</span>
+        </div>
+        <div style="display:grid; grid-template-columns:5.5rem 1fr; gap:1rem; align-items:baseline">
+          <span style="font-family:var(--mono-font); font-size:0.75rem; color:var(--muted)">0.9 / 1.5</span>
+          <span style="font-size:0.9rem; line-height:1.5; color:var(--muted)">Margin facts, backlink theses, dateline</span>
+        </div>
+        <div style="display:grid; grid-template-columns:5.5rem 1fr; gap:1rem; align-items:baseline">
+          <span style="font-family:var(--mono-font); font-size:0.75rem; color:var(--muted)">0.8 / 1.5</span>
+          <span style="font-size:0.8rem; line-height:1.5; color:var(--muted)">Section map, sidenotes, labels</span>
+        </div>
+      </div>
+
+      <p style="margin:0 0 1.25rem; font-family:var(--mono-font); font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)">In prose</p>
+      <div style="margin-bottom:2.5rem; padding-bottom:2rem; border-bottom:1px solid var(--border)">
+        <h2 style="margin:0 0 0.6rem; font-size:1.2rem; font-weight:600; line-height:1.3; color:var(--strong)">Where the current section is</h2>
+        <p style="margin:0 0 1rem">Highlighting the section currently on screen turns a list of links into a sense of place. The heading above is only 1.2rem — a fifth larger than the text it introduces — and it still reads as a heading, because it is bolder, darker and has three times the space above it that it has below.</p>
+        <h2 style="margin:2rem 0 0.6rem; font-size:1.2rem; font-weight:600; line-height:1.3; color:var(--strong)">The third section, whose heading is long enough to wrap</h2>
+        <p style="margin:0">Two headings in a row show the rhythm: the space above a heading is what separates sections, not a rule and not a size jump.</p>
+      </div>
+
+      <p style="margin:0 0 1rem; font-family:var(--mono-font); font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)">Dateline — the narrow-screen fallback</p>
+      <p style="margin:0 0 0.6rem; font-size:0.8rem; line-height:1.5; color:var(--muted)">Wide screens put these facts in the margin, so this line only appears below 80rem. It keeps its current shape, one step down in size.</p>
+      <p class="dateline" style="margin:0 0 2.5rem; padding-bottom:2rem; border-bottom:1px solid var(--border); font-size:0.9rem">
+        <span>updated <time datetime="2026-09-02">2 Sep 2026</time></span>
+        <span>3 min read</span>
+        <span class="topic-lighting hue-2"><svg class="mark" aria-hidden="true"><use href="#m-sapling" /></svg>sapling</span>
+      </p>
+
+      <p style="margin:0 0 1rem; font-family:var(--mono-font); font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)">Marks</p>
+      <div style="display:flex; gap:1.75rem; align-items:center; margin-bottom:2.5rem; padding-bottom:2rem; border-bottom:1px solid var(--border)">
+        <span class="hue-4" style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.9rem; color:var(--topic)"><svg class="mark" aria-hidden="true"><use href="#m-evergreen" /></svg>evergreen</span>
+        <span class="hue-2" style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.9rem; color:var(--topic)"><svg class="mark" aria-hidden="true"><use href="#m-sapling" /></svg>sapling</span>
+        <span style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.9rem; color:var(--muted)"><svg class="mark" aria-hidden="true"><use href="#m-seedling" /></svg>seedling</span>
+      </div>
+
+      <p style="margin:0 0 1rem; font-family:var(--mono-font); font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)">Callouts — label reduced to a label</p>
+      <div class="callout callout-note">
+        <p class="callout-title" style="font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase">
+          <svg class="callout-icon" aria-hidden="true"><use href="#callout-icon-info" /></svg>Note
+        </p>
+        <p style="margin:0">The tint, the border and the hue all stay. Only the title changes: 0.75rem, uppercase, letterspaced, so it reads as a label on the box rather than as a small heading competing with the prose.</p>
+      </div>
+      <div class="callout callout-warning">
+        <p class="callout-title" style="font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase">
+          <svg class="callout-icon" aria-hidden="true"><use href="#callout-icon-alert-triangle" /></svg>Warning
+        </p>
+        <p style="margin:0">A second hue, to show the set holds together when two sit near each other.</p>
+      </div>
+      <div class="callout callout-quote" style="margin-bottom:0">
+        <p class="callout-title" style="font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase">
+          <svg class="callout-icon" aria-hidden="true"><use href="#callout-icon-quote" /></svg>Quote
+        </p>
+        <p style="margin:0">The muted case, which is the one that has to survive at 8% tint.</p>
+      </div>
+    </div>
+
+    <p style="max-width:640px; margin:16px 0 0; font-size:13px; line-height:1.6; color:var(--muted); font-family:var(--mono-font)">Five sizes total, down from the nine the pages currently use between them. <code>h2</code> drops from 1.35 to 1.2 and shares its size with the thesis — a heading is told from a standfirst by weight and colour, and from the body by the space above it. The 0.875 dateline and 0.95 masthead links are folded into 0.9; the 0.9 callout title becomes a 0.75 label. Nothing gets bigger.</p>
+  </div>
+
+  <div id="4b" style="width:720px; flex:none">
+    <div style="display:flex; align-items:baseline; gap:12px; margin-bottom:14px">
+      <span style="font-family:var(--mono-font); font-size:13px; font-weight:600; letter-spacing:0.04em; color:var(--bg); background:var(--brand); padding:3px 8px; border-radius:3px">4b</span>
+      <span style="font-family:var(--mono-font); font-size:13px; color:var(--muted)">Editorial scale — a real jump at the top, mono for every fact</span>
+    </div>
+
+    <div style="border:1px solid var(--border); border-radius:6px; background:var(--bg); padding:2.5rem 2rem">
+
+      <p style="margin:0 0 1.25rem; font-family:var(--mono-font); font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)">The scale</p>
+      <div style="display:grid; gap:0.9rem; margin-bottom:2.5rem; padding-bottom:2rem; border-bottom:1px solid var(--border)">
+        <div style="display:grid; grid-template-columns:5.5rem 1fr; gap:1rem; align-items:baseline">
+          <span style="font-family:var(--mono-font); font-size:0.75rem; color:var(--muted)">2.25 / 1.15</span>
+          <span style="font-size:2.25rem; font-weight:600; line-height:1.15; color:var(--strong); letter-spacing:-0.02em">Note title</span>
+        </div>
+        <div style="display:grid; grid-template-columns:5.5rem 1fr; gap:1rem; align-items:baseline">
+          <span style="font-family:var(--mono-font); font-size:0.75rem; color:var(--muted)">1.35 / 1.4</span>
+          <span style="font-size:1.35rem; line-height:1.4; color:var(--strong)">Thesis, as a standfirst</span>
+        </div>
+        <div style="display:grid; grid-template-columns:5.5rem 1fr; gap:1rem; align-items:baseline">
+          <span style="font-family:var(--mono-font); font-size:0.75rem; color:var(--muted)">1.15 / 1.3</span>
+          <span style="font-size:1.15rem; font-weight:600; line-height:1.3; color:var(--strong)">Section heading</span>
+        </div>
+        <div style="display:grid; grid-template-columns:5.5rem 1fr; gap:1rem; align-items:baseline">
+          <span style="font-family:var(--mono-font); font-size:0.75rem; color:var(--muted)">1 / 1.65</span>
+          <span style="font-size:1rem; line-height:1.65">Body — one notch looser, to earn the bigger title</span>
+        </div>
+        <div style="display:grid; grid-template-columns:5.5rem 1fr; gap:1rem; align-items:baseline">
+          <span style="font-family:var(--mono-font); font-size:0.75rem; color:var(--muted)">0.8 mono</span>
+          <span style="font-family:var(--mono-font); font-size:0.8rem; line-height:1.5; color:var(--muted)">Every fact: dates, counts, reading time</span>
+        </div>
+      </div>
+
+      <p style="margin:0 0 1.25rem; font-family:var(--mono-font); font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)">In prose</p>
+      <div style="margin-bottom:2.5rem; padding-bottom:2rem; border-bottom:1px solid var(--border)">
+        <h2 style="margin:0 0 0.7rem; display:flex; align-items:baseline; gap:0.7rem; font-size:1.15rem; font-weight:600; line-height:1.3; color:var(--strong)">
+          <span style="flex:none; font-family:var(--mono-font); font-size:0.75rem; font-weight:400; color:var(--muted)">05</span>Where the current section is
+        </h2>
+        <p style="margin:0 0 1rem; line-height:1.65">Highlighting the section currently on screen turns a list of links into a sense of place. Headings are numbered in mono — the same numbers the section map shows — so a reader can hold a position in mind while scrolling, and a section can be referred to by number in another note.</p>
+        <h2 style="margin:2.25rem 0 0.7rem; display:flex; align-items:baseline; gap:0.7rem; font-size:1.15rem; font-weight:600; line-height:1.3; color:var(--strong)">
+          <span style="flex:none; font-family:var(--mono-font); font-size:0.75rem; font-weight:400; color:var(--muted)">06</span>The third section, whose heading is long enough to wrap
+        </h2>
+        <p style="margin:0; line-height:1.65">The number hangs outside the text block, so a wrapped heading still aligns to itself.</p>
+      </div>
+
+      <p style="margin:0 0 1rem; font-family:var(--mono-font); font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)">Dateline — the narrow-screen fallback</p>
+      <p style="margin:0 0 0.7rem; font-size:0.8rem; line-height:1.5; color:var(--muted)">Rebuilt as a strip of labelled facts in mono, so it reads as instrumentation rather than as a sentence with dots in it.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:1.5rem; margin:0 0 2.5rem; padding:0.75rem 0 2rem; border-top:1px solid var(--border); border-bottom:1px solid var(--border)">
+        <div>
+          <p style="margin:0 0 0.15rem; font-family:var(--mono-font); font-size:0.7rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)">Updated</p>
+          <p style="margin:0; font-family:var(--mono-font); font-size:0.85rem; color:var(--text)"><time datetime="2026-09-02">2026-09-02</time></p>
+        </div>
+        <div>
+          <p style="margin:0 0 0.15rem; font-family:var(--mono-font); font-size:0.7rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)">Reading</p>
+          <p style="margin:0; font-family:var(--mono-font); font-size:0.85rem; color:var(--text)">3 min</p>
+        </div>
+        <div>
+          <p style="margin:0 0 0.15rem; font-family:var(--mono-font); font-size:0.7rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)">Maturity</p>
+          <p class="hue-2" style="margin:0; display:flex; align-items:center; gap:0.35rem; font-family:var(--mono-font); font-size:0.85rem; color:var(--topic)"><svg class="mark" aria-hidden="true"><use href="#m-sapling" /></svg>sapling</p>
+        </div>
+        <div>
+          <p style="margin:0 0 0.15rem; font-family:var(--mono-font); font-size:0.7rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)">Shelf</p>
+          <p class="hue-2" style="margin:0; font-family:var(--mono-font); font-size:0.85rem; color:var(--topic)">Lighting</p>
+        </div>
+      </div>
+
+      <p style="margin:0 0 1rem; font-family:var(--mono-font); font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)">Marks — the word gets a chip</p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; margin-bottom:2.5rem; padding-bottom:2rem; border-bottom:1px solid var(--border)">
+        <span class="hue-4" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.2rem 0.55rem 0.2rem 0.45rem; border-radius:3px; border:1px solid color-mix(in srgb, var(--topic) 35%, transparent); background:color-mix(in srgb, var(--topic) 10%, transparent); font-family:var(--mono-font); font-size:0.8rem; color:var(--topic)"><svg class="mark" aria-hidden="true"><use href="#m-evergreen" /></svg>evergreen</span>
+        <span class="hue-2" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.2rem 0.55rem 0.2rem 0.45rem; border-radius:3px; border:1px solid color-mix(in srgb, var(--topic) 35%, transparent); background:color-mix(in srgb, var(--topic) 10%, transparent); font-family:var(--mono-font); font-size:0.8rem; color:var(--topic)"><svg class="mark" aria-hidden="true"><use href="#m-sapling" /></svg>sapling</span>
+        <span style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.2rem 0.55rem 0.2rem 0.45rem; border-radius:3px; border:1px solid var(--border); font-family:var(--mono-font); font-size:0.8rem; color:var(--muted)"><svg class="mark" aria-hidden="true"><use href="#m-seedling" /></svg>seedling</span>
+      </div>
+
+      <p style="margin:0 0 1rem; font-family:var(--mono-font); font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)">Callouts — tint gone, rule stays</p>
+      <div style="margin:0 0 1rem; padding-left:1rem; border-left:3px solid light-dark(#5a7785, #658594)">
+        <p style="margin:0 0 0.3rem; display:flex; align-items:center; gap:0.4rem; font-family:var(--mono-font); font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:light-dark(#5a7785, #658594)">
+          <svg class="callout-icon" aria-hidden="true"><use href="#callout-icon-info" /></svg>Note
+        </p>
+        <p style="margin:0; line-height:1.65">No tinted panel. The hue lives in the rule and the label only, so a note with four callouts in it does not become four coloured boxes — and the prose inside a callout sits on the same ground as the prose outside it.</p>
+      </div>
+      <div style="margin:0 0 1rem; padding-left:1rem; border-left:3px solid light-dark(#cc6d00, #ff9e3b)">
+        <p style="margin:0 0 0.3rem; display:flex; align-items:center; gap:0.4rem; font-family:var(--mono-font); font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:light-dark(#cc6d00, #ff9e3b)">
+          <svg class="callout-icon" aria-hidden="true"><use href="#callout-icon-alert-triangle" /></svg>Warning
+        </p>
+        <p style="margin:0; line-height:1.65">The one place a tint still earns its keep is the type a reader must not miss — so warning and danger keep theirs, and nothing else does.</p>
+      </div>
+      <div style="padding-left:1rem; border-left:3px solid var(--muted)">
+        <p style="margin:0 0 0.3rem; display:flex; align-items:center; gap:0.4rem; font-family:var(--mono-font); font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)">
+          <svg class="callout-icon" aria-hidden="true"><use href="#callout-icon-quote" /></svg>Quote
+        </p>
+        <p style="margin:0; line-height:1.65">Which makes quote and blockquote the same object, as they should have been.</p>
+      </div>
+    </div>
+
+    <p style="max-width:640px; margin:16px 0 0; font-size:13px; line-height:1.6; color:var(--muted); font-family:var(--mono-font)">Bolder, and it costs more. The title goes to 2.25rem so <a href="#3b">3b</a>'s margin card has something to sit beside; body line-height opens to 1.65 to carry it. Mono becomes the voice of every fact on the site — dates, counts, reading time, shelf — which is the strongest identity move here and the one to reject first if it feels like a terminal. Headings get mono numbers, matched to the section map. Callout tints are removed except where the type is urgent.</p>
+  </div>
+
+</section>
+
+<svg xmlns="http://www.w3.org/2000/svg" class="callout-sprite" aria-hidden="true">
+  <symbol id="callout-icon-info" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8h.01" />
+      <path d="M12 11v5" />
+    </g>
+  </symbol>
+  <symbol id="callout-icon-alert-triangle" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.5 2.5 20.5h19L12 3.5Z" />
+      <path d="M12 10v4.5" />
+      <path d="M12 17.5h.01" />
+    </g>
+  </symbol>
+  <symbol id="callout-icon-quote" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 12V8.5A2.5 2.5 0 0 0 7.5 6 2.5 2.5 0 0 0 5 8.5V13a4 4 0 0 0 4 4h1a2 2 0 0 0 2-2v-1h-2" />
+      <path d="M19 12V8.5A2.5 2.5 0 0 0 16.5 6 2.5 2.5 0 0 0 14 8.5V13a4 4 0 0 0 4 4h1a2 2 0 0 0 2-2v-1h-2" />
+    </g>
+  </symbol>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" class="mark-sprite" aria-hidden="true">
+  <symbol id="m-seedling" viewBox="0 0 32 32">
+    <g fill="currentColor">
+      <path d="M14 29V16a2 2 0 0 1 4 0v13a2 2 0 0 1-4 0Z" />
+      <path d="M16 21c-6 0-10-4.5-10-10.5 6 0 10 4.5 10 10.5Z" />
+    </g>
+  </symbol>
+  <symbol id="m-sapling" viewBox="0 0 32 32">
+    <g fill="currentColor">
+      <path d="M14 29V16a2 2 0 0 1 4 0v13a2 2 0 0 1-4 0Z" />
+      <path d="M16 21c-6 0-10-4.5-10-10.5 6 0 10 4.5 10 10.5Z" />
+      <path d="M16 17c0-6.5 4.5-11 11-11 0 6.5-4.5 11-11 11Z" />
+    </g>
+  </symbol>
+  <symbol id="m-evergreen" viewBox="0 0 32 32">
+    <g fill="currentColor">
+      <path d="M14 29V16a2 2 0 0 1 4 0v13a2 2 0 0 1-4 0Z" />
+      <path d="M16 21c-6 0-10-4.5-10-10.5 6 0 10 4.5 10 10.5Z" />
+      <path d="M16 17c0-6.5 4.5-11 11-11 0 6.5-4.5 11-11 11Z" />
+      <circle cx="16" cy="7" r="3.4" />
+      <circle cx="10.5" cy="11" r="2.8" />
+      <circle cx="21.5" cy="11" r="2.8" />
+    </g>
+  </symbol>
+</svg>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;\&quot;light\&quot; | \&quot;dark\&quot;&quot;,&quot;section&quot;:&quot;Theme&quot;}}">
+class Component extends DCLogic {
+  componentDidMount() {
+    const root = document.documentElement;
+    root.dataset.theme = this.props.theme ?? "light";
+    root.dataset.themeSource = "user";
+  }
+  componentDidUpdate() {
+    document.documentElement.dataset.theme = this.props.theme ?? "light";
+  }
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
