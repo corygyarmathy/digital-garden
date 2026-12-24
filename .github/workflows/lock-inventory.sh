@@ -10,6 +10,8 @@
 # request and never hides a change.
 #
 # Evaluates without building. One system is enough: it is the one CI runs on.
+# `shallow=1` because actions/checkout makes a shallow clone, which Nix refuses
+# to read otherwise.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
@@ -17,7 +19,7 @@ cd "$(git rev-parse --show-toplevel)"
 # shellcheck disable=SC2016 # Nix's ${}, not the shell's
 nix eval --json --impure --expr '
   let
-    flake = builtins.getFlake "git+file://${builtins.getEnv "PWD"}";
+    flake = builtins.getFlake "git+file://${builtins.getEnv "PWD"}?shallow=1";
     system = "x86_64-linux";
     pkgs = flake.inputs.nixpkgs.legacyPackages.${system};
     paths = prefix: set:
