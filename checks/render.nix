@@ -48,7 +48,14 @@ pkgs.runCommand "check-render"
     site="$PWD/site"
     python3 "$filter/publish-filter.py" ${fixture} "$staging" "$PWD/dates.json" \
       '${ignore.relative}'
-    ${pkgs.lib.getExe renderer} "$staging" "$site"
+    ${pkgs.lib.getExe renderer} "$staging" "$site" 2>&1 | tee render.log
+
+    # Hugo warns about a deprecated feature for about a year, then fails the
+    # build on it. Failing here on the warning leaves that year to fix it in;
+    # otherwise the first sign is a blocked nightly update in dotfiles.
+    if grep -E 'WARN.*deprecated' render.log; then
+      fail "the site uses a feature Hugo is about to remove"
+    fi
 
     # index.md is the home page; every other staged note is a page of its own,
     # served at its file name.
