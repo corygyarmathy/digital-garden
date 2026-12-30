@@ -24,7 +24,7 @@
     <link>{{ .Permalink }}</link>
     {{ with partial "description.html" . }}<description>{{ . }}</description>{{ end }}
     <generator>Hugo</generator>
-    <language>{{ site.Language.LanguageCode | default site.Language.Lang }}</language>
+    <language>{{ site.Language.Locale }}</language>
     {{/*
       Hugo's built-in printed "Mon, 01 Jan 0001" here, because the frontmatter
       map sends `lastmod` to `modified`, which most notes do not carry. The map
